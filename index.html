@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hisam AI - Asisten Cerdas Anda</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0f1a;
+      --bg-secondary: #111827;
+      --fg: #f1f5f9;
+      --muted: #64748b;
+      --accent: #06d6a0;
+      --accent-dim: rgba(6, 214, 160, 0.15);
+      --card: rgba(17, 24, 39, 0.8);
+      --border: rgba(100, 116, 139, 0.2);
+      --glow: rgba(6, 214, 160, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .bg-gradient-animated {
+      background: 
+        radial-gradient(ellipse 80% 50% at 20% 40%, rgba(6, 214, 160, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 50% at 50% 80%, rgba(6, 214, 160, 0.05) 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0.2; }
+      25% { transform: translateY(-100px) translateX(50px); opacity: 0.5; }
+      50% { transform: translateY(-50px) translateX(-30px); opacity: 0.3; }
+      75% { transform: translateY(-150px) translateX(20px); opacity: 0.4; }
+    }
+
+    .glow-accent {
+      box-shadow: 0 0 30px var(--glow), 0 0 60px rgba(6, 214, 160, 0.2);
+    }
+
+    .chat-bubble {
+      animation: bubbleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .typing-dot {
+      animation: typingBounce 1.4s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-8px); }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #05b384 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(6, 214, 160, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: all 0.4s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--muted);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+
+    .hero-anim {
+      animation: heroFade 1s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes heroFade {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2s ease-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.5; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-animated min-h-screen">
+  
+  <div id="particles" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
+
+  <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[var(--bg)]/80 border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center">
+              <svg class="w-6 h-6 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div class="absolute inset-0 rounded-xl bg-[var(--accent)] pulse-ring"></div>
+          </div>
+          <span class="font-bold text-xl tracking-tight">Hisam AI</span>
+        </div>
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#features" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors">Fitur</a>
+          <a href="#chat" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors">Chat</a>
+          <a href="#about" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors">Tentang</a>
+        </div>
+        <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg hover:bg-[var(--card)]" aria-label="Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="mobileMenu" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="mobileMenuOverlay"></div>
+    <div class="absolute right-0 top-0 h-full w-64 bg-[var(--bg-secondary)] p-6 pt-20 border-l border-[var(--border)]">
+      <nav class="flex flex-col gap-4">
+        <a href="#features" class="text-lg py-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors">Fitur</a>
+        <a href="#chat" class="text-lg py-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors">Chat</a>
+        <a href="#about" class="text-lg py-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors">Tentang</a>
+      </nav>
+    </div>
+  </div>
+
+  <section class="relative min-h-screen flex items-center justify-center pt-16 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="hero-anim" style="animation-delay: 0.2s;">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--accent-dim)] border border-[var(--accent)]/30 mb-8">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse"></span>
+          <span class="text-sm text-[var(--accent)]">Powered by Advanced AI</span>
+        </div>
+      </div>
+      
+      <h1 class="hero-anim text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight mb-6" style="animation-delay: 0.3s;">
+        Kenali <span class="text-[var(--accent)]">Hisam AI</span>
+        <br>Asisten Digital Anda
+      </h1>
+      
+      <p class="hero-anim text-lg sm:text-xl text-[var(--muted)] max-w-2xl mx-auto mb-10" style="animation-delay: 0.4s;">
+        Asisten AI cerdas yang siap membantu menjawab pertanyaan, memberikan informasi, dan menemani percakapan Anda setiap saat.
+      </p>
+      
+      <div class="hero-anim flex flex-col sm:flex-row gap-4 justify-center" style="animation-delay: 0.5s;">
+        <a href="#chat" class="btn-primary px-8 py-4 rounded-xl font-semibold text-[var(--bg)] inline-flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+          Mulai Chat
+        </a>
+        <a href="#features" class="px-8 py-4 rounded-xl font-semibold border border-[var(--border)] hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] transition-all inline-flex items-center justify-center gap-2">
+          Pelajari Lebih Lanjut
+        </a>
+      </div>
+
+      <div class="hero-anim grid grid-cols-3 gap-8 mt-16 pt-16 border-t border-[var(--border)]" style="animation-delay: 0.6s;">
+        <div>
+          <div class="text-3xl sm:text-4xl font-bold text-[var(--accent)]">24/7</div>
+          <div class="text-sm text-[var(--muted)] mt-1">Tersedia</div>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-bold text-[var(--accent)]">99%</div>
+          <div class="text-sm text-[var(--muted)] mt-1">Akurasi</div>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-bold text-[var(--accent)]">&lt;1s</div>
+          <div class="text-sm text-[var(--muted)] mt-1">Respon</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="py-24 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-4xl sm:text-5xl font-bold mb-4">Kemampuan Hisam AI</h2>
+        <p class="text-[var(--muted)] text-lg max-w-2xl mx-auto">
+          Dibekali dengan teknologi AI terdepan untuk memberikan pengalaman terbaik
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="feature-card rounded-2xl p-6 reveal stagger-1">
+          <div class="w-14 h-14 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Pemahaman Konteks</h3>
+          <p class="text-[var(--muted)]">Mampu memahami konteks percakapan dan memberikan respons yang relevan dan koheren.</p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-6 reveal stagger-2">
+          <div class="w-14 h-14 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Multi Bahasa</h3>
+          <p class="text-[var(--muted)]">Mendukung percakapan dalam berbagai bahasa termasuk Indonesia dan Inggris.</p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-6 reveal stagger-3">
+          <div class="w-14 h-14 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Respons Cepat</h3>
+          <p class="text-[var(--muted)]">Memberikan jawaban dalam hitungan detik untuk pengalaman percakapan yang mulus.</p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-6 reveal stagger-1">
+          <div class="w-14 h-14 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Privasi Terjaga</h3>
+          <p class="text-[var(--muted)]">Data percakapan Anda dijaga dengan enkripsi dan tidak disimpan secara permanen.</p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-6 reveal stagger-2">
+          <div class="w-14 h-14 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Pengetahuan Luas</h3>
+          <p class="text-[var(--muted)]">Database pengetahuan yang komprehensif mencakup berbagai topik dan bidang.</p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-6 reveal stagger-3">
+          <div class="w-14 h-14 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Ramah Pengguna</h3>
+          <p class="text-[var(--muted)]">Antarmuka yang intuitif dan mudah digunakan untuk semua kalangan pengguna.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chat" class="py-24 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <h2 class="text-4xl sm:text-5xl font-bold mb-4">Mulai Percakapan</h2>
+        <p class="text-[var(--muted)] text-lg">Tanyakan apa saja kepada Hisam AI</p>
+      </div>
+
+      <div class="reveal feature-card rounded-3xl overflow-hidden">
+        <div class="bg-[var(--bg-secondary)] px-6 py-4 border-b border-[var(--border)] flex items-center gap-4">
+          <div class="relative">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center">
+              <svg class="w-6 h-6 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-[var(--bg-secondary)]"></span>
+          </div>
+          <div>
+            <h3 class="font-semibold">Hisam AI</h3>
+            <p class="text-sm text-[var(--accent)]">Online - Siap membantu</p>
+          </div>
+          <button id="clearChat" class="ml-auto p-2 rounded-lg hover:bg-[var(--card)] text-[var(--muted)] hover:text-[var(--fg)] transition-colors" aria-label="Hapus chat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="chatMessages" class="h-96 overflow-y-auto p-6 space-y-4">
+          <div class="chat-bubble flex gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div class="bg-[var(--bg-secondary)] rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+              <p>Halo! Saya Hisam AI, asisten virtual Anda. Ada yang bisa saya bantu hari ini? Anda bisa bertanya tentang apa saja!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-[var(--border)]">
+          <form id="chatForm" class="flex gap-3">
+            <input 
+              type="text" 
+              id="chatInput" 
+              class="chat-input flex-1 bg-[var(--bg-secondary)] border border-[var(--border)] rounded-xl px-4 py-3 text-[var(--fg)] placeholder-[var(--muted)] transition-all"
+              placeholder="Ketik pesan Anda..."
+              autocomplete="off"
+              aria-label="Pesan chat"
+            >
+            <button 
+              type="submit" 
+              class="btn-primary px-6 py-3 rounded-xl font-medium text-[var(--bg)] flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Kirim pesan"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+              <span class="hidden sm:inline">Kirim</span>
+            </button>
+          </form>
+          <p class="text-xs text-[var(--muted)] mt-3 text-center">
+            Hisam AI dapat membuat kesalahan. Periksa informasi penting.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 reveal">
+        <p class="text-sm text-[var(--muted)] mb-3 text-center">Coba tanyakan:</p>
+        <div class="flex flex-wrap gap-2 justify-center">
+          <button class="quick-prompt px-4 py-2 rounded-full bg-[var(--card)] border border-[var(--border)] text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] transition-all">
+            Apa itu kecerdasan buatan?
+          </button>
+          <button class="quick-prompt px-4 py-2 rounded-full bg-[var(--card)] border border-[var(--border)] text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] transition-all">
+            Ceritakan lelucon
+          </button>
+          <button class="quick-prompt px-4 py-2 rounded-full bg-[var(--card)] border border-[var(--border)] text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] transition-all">
+            Tips produktivitas
+          </button>
+          <button class="quick-prompt px-4 py-2 rounded-full bg-[var(--card)] border border-[var(--border)] text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] transition-all">
+            Fakta menarik
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="py-24 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal feature-card rounded-3xl p-8 sm:p-12 text-center">
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center mx-auto mb-8">
+          <svg class="w-10 h-10 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">Tentang Hisam AI</h2>
+        <p class="text-[var(--muted)] text-lg max-w-2xl mx-auto mb-8">
+          Hisam AI adalah asisten virtual berbasis kecerdasan buatan yang dirancang untuk membantu Anda dalam berbagai tugas sehari-hari. Dengan kemampuan pemahaman bahasa alami yang canggih, Hisam AI siap menjadi partner digital Anda.
+        </p>
+        <div class="grid sm:grid-cols-3 gap-6 pt-8 border-t border-[var(--border)]">
+          <div>
+            <div class="text-2xl font-bold text-[var(--accent)]">100K+</div>
+            <div class="text-sm text-[var(--muted)] mt-1">Pengguna Aktif</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-[var(--accent)]">1M+</div>
+            <div class="text-sm text-[var(--muted)] mt-1">Percakapan</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-[var(--accent)]">4.9</div>
+            <div class="text-sm text-[var(--muted)] mt-1">Rating Pengguna</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-8 px-4 border-t border-[var(--border)]">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center">
+          <svg class="w-4 h-4 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <span class="font-semibold">Hisam AI</span>
+      </div>
+      <p class="text-sm text-[var(--muted)]">
+        Dibuat dengan teknologi AI terdepan. 2024.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Initialize particles
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 30;
+
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.top = Math.random() * 100 + '%';
+      particle.style.animationDelay = Math.random() * 20 + 's';
+      particle.style.animationDuration = (15 + Math.random() * 15) + 's';
+      particlesContainer.appendChild(particle);
+    }
+
+    // Mobile menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+
+    function toggleMobileMenu() {
+      mobileMenu.classList.toggle('hidden');
+    }
+
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    mobileMenuOverlay.addEventListener('click', toggleMobileMenu);
+
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Scroll reveal
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Chat functionality
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const clearChatBtn = document.getElementById('clearChat');
+    const quickPrompts = document.querySelectorAll('.quick-prompt');
+
+    // AI Response Database
+    const responses = {
+      greeting: [
+        "Halo! Senang bertemu dengan Anda. Ada yang bisa saya bantu?",
+        "Hai! Saya Hisam AI, siap membantu Anda. Apa yang ingin Anda ketahui?",
+        "Selamat datang! Silakan tanyakan apa saja kepada saya."
+      ],
+      ai: [
+        "Kecerdasan buatan (AI) adalah simulasi proses kecerdasan manusia oleh sistem komputer. Proses ini mencakup pembelajaran, penalaran, dan koreksi diri. AI modern seperti saya menggunakan teknik deep learning untuk memahami dan merespons bahasa manusia secara natural.",
+        "AI adalah cabang ilmu komputer yang bertujuan membuat mesin yang dapat melakukan tugas yang biasanya memerlukan kecerdasan manusia. Ini termasuk pengenalan suara, pemrosesan bahasa alami, dan pengambilan keputusan."
+      ],
+      joke: [
+        "Kenapa programmer selalu bingung antara Halloween dan Christmas? Karena Oct 31 = Dec 25! 😄",
+        "Apa bedanya programmer dan polisi? Programmer kalau capek istirahat di depan layar, polisi di depan warung! 😂",
+        "Kenapa developer suka gelap? Karena light mode terlalu terang untuk masa depan yang suram! 🌙",
+        "Software developer itu seperti tukang las, kalau ada masalah langsung 'patch'! 🔧"
+      ],
+      productivity: [
+        "Tips produktivitas dari saya: 1) Gunakan teknik Pomodoro (25 menit kerja, 5 menit istirahat), 2) Buat to-do list di awal hari, 3) Hindari multitasking berlebihan, 4) Rapikan workspace Anda, 5) Istirahat yang cukup!",
+        "Untuk meningkatkan produktivitas: Prioritaskan tugas dengan metode Eisenhower, gunakan aplikasi blocking distraction, dan jangan lupa untuk tetap maintain work-life balance!"
+      ],
+      fact: [
+        "Fakta menarik: Otak manusia dapat menyimpan sekitar 2.5 petabyte informasi! Itu setara dengan 3 juta jam video TV.",
+        "Tahukah Anda? Gurami bisa mengenali wajah manusia! Mereka adalah satu dari sedikit hewan yang memiliki kemampuan ini.",
+        "Fakta unik: Ada lebih banyak kemungkinan permainan catur daripada atom di alam semesta yang terlihat!",
+        "Tahukah Anda? Madu adalah satu-satunya makanan yang tidak pernah busuk. Madu yang ditemukan di makam Mesir kuno berusia 3000 tahun masih bisa dimakan!"
+      ],
+      thanks: [
+        "Sama-sama! Senang bisa membantu. Ada lagi yang ingin Anda tanyakan?",
+        "Terima kasih kembali! Jangan ragu untuk bertanya lagi ya!",
+        "Dengan senang hati! Saya selalu siap membantu Anda."
+      ],
+      weather: [
+        "Maaf, saya tidak memiliki akses ke data cuaca real-time. Tapi saya menyarankan Anda untuk menggunakan aplikasi cuaca atau website BMKG untuk informasi akurat!",
+        "Untuk info cuaca terkini, silakan cek aplikasi cuaca lokal atau website BMKG. Mereka punya data yang lebih akurat untuk lokasi Anda."
+      ],
+      name: [
+        "Nama saya Hisam AI! Saya adalah asisten virtual yang dikembangkan untuk membantu Anda dalam berbagai pertanyaan dan tugas.",
+        "Saya Hisam AI, asisten cerdas yang siap membantu Anda 24/7. Nama 'Hisam' sendiri memiliki arti yang baik dalam bahasa Arab."
+      ],
+      help: [
+        "Saya bisa membantu Anda dengan: menjawab pertanyaan umum, memberikan fakta menarik, berbagi tips produktivitas, menceritakan lelucon, dan banyak lagi! Silakan bertanya apa saja.",
+        "Saya dapat membantu berbagai hal seperti: penjelasan konsep, tips dan saran, informasi umum, dan percakapan santai. Apa yang ingin Anda ketahui?"
+      ],
+      default: [
+        "Pertanyaan yang menarik! Bisakah Anda memberikan lebih detail atau konteks?",
+        "Saya mengerti. Mari kita bahas lebih lanjut - ada aspek spesifik yang ingin Anda eksplorasi?",
+        "Terima kasih atas pertanyaannya. Saya akan mencoba membantu sebaik mungkin. Bisa jelaskan lebih spesifik?",
+        "Hmm, itu topik yang menarik untuk dibahas! Apa yang paling ingin Anda ketahui tentang hal tersebut?"
+      ]
+    };
+
+    function getResponse(message) {
+      const lowerMessage = message.toLowerCase();
+      
+      if (lowerMessage.match(/halo|hai|hi|hello|hey|selamat/)) {
+        return responses.greeting[Math.floor(Math.random() * responses.greeting.length)];
+      }
+      if (lowerMessage.match(/ai|kecerdasan buatan|artificial intelligence/)) {
+        return responses.ai[Math.floor(Math.random() * responses.ai.length)];
+      }
+      if (lowerMessage.match(/lelucon|lucu|joke|humor/)) {
+        return responses.joke[Math.floor(Math.random() * responses.joke.length)];
+      }
+      if (lowerMessage.match(/produktif|produktivitas|tips|saran/)) {
+        return responses.productivity[Math.floor(Math.random() * responses.productivity.length)];
+      }
+      if (lowerMessage.match(/fakta|menarik|unik|tahukah/)) {
+        return responses.fact[Math.floor(Math.random() * responses.fact.length)];
+      }
+      if (lowerMessage.match(/terima kasih|thanks|makasih|thank you/)) {
+        return responses.thanks[Math.floor(Math.random() * responses.thanks.length)];
+      }
+      if (lowerMessage.match(/cuaca|weather|hujan|panas/)) {
+        return responses.weather[Math.floor(Math.random() * responses.weather.length)];
+      }
+      if (lowerMessage.match(/nama|name|siapa kamu/)) {
+        return responses.name[Math.floor(Math.random() * responses.name.length)];
+      }
+      if (lowerMessage.match(/bantu|help|tolong|bisa apa/)) {
+        return responses.help[Math.floor(Math.random() * responses.help.length)];
+      }
+      
+      return responses.default[Math.floor(Math.random() * responses.default.length)];
+    }
+
+    function addMessage(content, isUser) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'chat-bubble flex gap-3' + (isUser ? ' justify-end' : '');
+      
+      if (isUser) {
+        messageDiv.innerHTML = `
+          <div class="bg-[var(--accent)] text-[var(--bg)] rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%]">
+            <p>${escapeHtml(content)}</p>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+        `;
+      } else {
+        messageDiv.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="bg-[var(--bg-secondary)] rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+            <p>${escapeHtml(content)}</p>
+          </div>
+        `;
+      }
+      
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'typingIndicator';
+      typingDiv.className = 'chat-bubble flex gap-3';
+      typingDiv.innerHTML = `
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <div class="bg-[var(--bg-secondary)] rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1">
+          <span class="typing-dot w-2 h-2 bg-[var(--muted)] rounded-full"></span>
+          <span class="typing-dot w-2 h-2 bg-[var(--muted)] rounded-full"></span>
+          <span class="typing-dot w-2 h-2 bg-[var(--muted)] rounded-full"></span>
+        </div>
+      `;
+      chatMessages.appendChild(typingDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const typing = document.getElementById('typingIndicator');
+      if (typing) typing.remove();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      addMessage(message, true);
+      chatInput.value = '';
+      
+      addTypingIndicator();
+      
+      const thinkTime = 800 + Math.random() * 1200;
+      await new Promise(resolve => setTimeout(resolve, thinkTime));
+      
+      removeTypingIndicator();
+      const response = getResponse(message);
+      addMessage(response, false);
+    });
+
+    clearChatBtn.addEventListener('click', () => {
+      chatMessages.innerHTML = `
+        <div class="chat-bubble flex gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-emerald-600 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-[var(--bg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="bg-[var(--bg-secondary)] rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+            <p>Halo! Saya Hisam AI, asisten virtual Anda. Ada yang bisa saya bantu hari ini? Anda bisa bertanya tentang apa saja!</p>
+          </div>
+        </div>
+      `;
+    });
+
+    quickPrompts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        chatInput.value = btn.textContent.trim();
+        chatForm.dispatchEvent(new Event('submit'));
+      });
+    });
+
+    chatInput.focus();
+  </script>
+</body>
+</html>
